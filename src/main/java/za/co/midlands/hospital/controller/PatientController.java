@@ -2,10 +2,10 @@ package za.co.midlands.hospital.controller;
 
 import za.co.midlands.hospital.entity.Patient;
 import za.co.midlands.hospital.service.PatientService;
-
+import za.co.midlands.hospital.dto.PatientRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -25,17 +25,35 @@ public class PatientController {
     }
 
     @PostMapping
-    public ResponseEntity<Patient> createPatient(@RequestBody Patient patient) {
-        Patient savedPatient = patientService.createPatient(patient);
-        return ResponseEntity.ok(savedPatient);
-    }
+    public ResponseEntity<Patient> createPatient(
+            @Valid @RequestBody PatientRequest request) {
 
+        Patient patient = new Patient();
+        patient.setFirstName(request.getFirstName());
+        patient.setLastName(request.getLastName());
+        patient.setDateOfBirth(request.getDateOfBirth());
+        patient.setPhone(request.getPhone());
+        patient.setEmail(request.getEmail());
+
+        Patient savedPatient = patientService.createPatient(patient);
+
+        return ResponseEntity.ok(savedPatient);
+
+    }
     @PutMapping("/{id}")
     public ResponseEntity<Patient> updatePatient(
             @PathVariable Integer id,
-            @RequestBody Patient patient) {
+            @Valid @RequestBody PatientRequest request) {
+
+        Patient patient = new Patient();
+        patient.setFirstName(request.getFirstName());
+        patient.setLastName(request.getLastName());
+        patient.setDateOfBirth(request.getDateOfBirth());
+        patient.setPhone(request.getPhone());
+        patient.setEmail(request.getEmail());
 
         Patient updatedPatient = patientService.updatePatient(id, patient);
+
         return ResponseEntity.ok(updatedPatient);
     }
 

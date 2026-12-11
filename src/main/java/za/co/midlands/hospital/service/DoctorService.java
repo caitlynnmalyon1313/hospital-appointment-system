@@ -1,11 +1,14 @@
 package za.co.midlands.hospital.service;
 
 import za.co.midlands.hospital.entity.Doctor;
+import za.co.midlands.hospital.exception.ResourceNotFoundException;
 import za.co.midlands.hospital.repository.DoctorRepository;
-
+import za.co.midlands.hospital.entity.Department;
+import za.co.midlands.hospital.dto.DoctorRequest;
+import za.co.midlands.hospital.repository.DepartmentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import za.co.midlands.hospital.exception.ResourceNotFoundException;
 import java.util.List;
 
 @Service
@@ -13,47 +16,60 @@ import java.util.List;
 public class DoctorService {
 
     private final DoctorRepository doctorRepository;
+    private final DepartmentRepository departmentRepository;
+    public DoctorService(
+            DoctorRepository doctorRepository,
+            DepartmentRepository departmentRepository) {
 
-    public DoctorService(DoctorRepository doctorRepository) {
         this.doctorRepository = doctorRepository;
+        this.departmentRepository = departmentRepository;
     }
-
     public List<Doctor> getAllDoctors() {
         return doctorRepository.findAll();
     }
 
-    public Doctor createDoctor(Doctor doctor) {
+    public Doctor createDoctor(DoctorRequest request) {
 
-        if (doctor.getEmail() != null &&
-                doctorRepository.findByEmail(doctor.getEmail()).isPresent()) {
-
+        if (doctorRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new RuntimeException("A doctor with this email already exists.");
         }
+
+        Department department = departmentRepository.findById(request.getDepartmentId())
+                .orElseThrow(() -> new RuntimeException("Department not found."));
+
+        Doctor doctor = new Doctor();
+        doctor.setFirstName(request.getFirstName());
+        doctor.setLastName(request.getLastName());
+        doctor.setEmail(request.getEmail());
+        doctor.setPhone(request.getPhone());
+        doctor.setSpecialisation(request.getSpecialisation());
+        doctor.setDepartment(department);
 
         return doctorRepository.save(doctor);
     }
-
-    public Doctor updateDoctor(Integer id, Doctor updatedDoctor) {
+    public Doctor updateDoctor(Integer id, DoctorRequest request) {
 
         Doctor existingDoctor = doctorRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Doctor not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found."));
 
-        if (updatedDoctor.getEmail() != null &&
-                doctorRepository.findByEmail(updatedDoctor.getEmail())
-                        .filter(existing -> !existing.getDoctorId().equals(id))
-                        .isPresent()) {
+        doctorRepository.findByEmail(request.getEmail())
+                .filter(existing -> !existing.getDoctorId().equals(id))
+                .ifPresent(existing -> {
+                    throw new RuntimeException("A doctor with this email already exists.");
+                });
 
-            throw new RuntimeException("A doctor with this email already exists.");
-        }
+        Department department = departmentRepository.findById(request.getDepartmentId())
+                .orElseThrow(() -> new RuntimeException("Department not found."));
 
-        existingDoctor.setFirstName(updatedDoctor.getFirstName());
-        existingDoctor.setLastName(updatedDoctor.getLastName());
-        existingDoctor.setEmail(updatedDoctor.getEmail());
-        existingDoctor.setPhone(updatedDoctor.getPhone());
-        existingDoctor.setSpecialisation(updatedDoctor.getSpecialisation());
-        existingDoctor.setDepartment(updatedDoctor.getDepartment());
+        existingDoctor.setFirstName(request.getFirstName());
+        existingDoctor.setLastName(request.getLastName());
+        existingDoctor.setEmail(request.getEmail());
+        existingDoctor.setPhone(request.getPhone());
+        existingDoctor.setSpecialisation(request.getSpecialisation());
+        existingDoctor.setDepartment(department);
 
         return doctorRepository.save(existingDoctor);
+
     }
 
     public void deleteDoctor(Integer id) {

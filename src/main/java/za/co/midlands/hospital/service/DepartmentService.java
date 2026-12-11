@@ -2,7 +2,8 @@ package za.co.midlands.hospital.service;
 
 import za.co.midlands.hospital.entity.Department;
 import za.co.midlands.hospital.repository.DepartmentRepository;
-
+import za.co.midlands.hospital.exception.ConflictException;
+import za.co.midlands.hospital.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +28,7 @@ public class DepartmentService {
         if (departmentRepository
                 .findByDepartmentName(department.getDepartmentName()).isPresent()) {
 
-            throw new RuntimeException("This department already exists.");
+            throw new ConflictException("This department already exists.");
         }
 
         return departmentRepository.save(department);
@@ -36,7 +37,7 @@ public class DepartmentService {
     public Department updateDepartment(Integer id, Department updatedDepartment) {
 
         Department existingDepartment = departmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Department not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found"));
 
         departmentRepository.findByDepartmentName(updatedDepartment.getDepartmentName())
                 .filter(existing -> !existing.getDepartmentId().equals(id))

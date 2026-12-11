@@ -2,7 +2,8 @@ package za.co.midlands.hospital.controller;
 
 import za.co.midlands.hospital.entity.Appointment;
 import za.co.midlands.hospital.service.AppointmentService;
-
+import jakarta.validation.Valid;
+import za.co.midlands.hospital.dto.AppointmentRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -32,25 +33,23 @@ public class AppointmentController {
 
     @PostMapping
     public ResponseEntity<Appointment> createAppointment(
-            @RequestBody Appointment appointment) {
+            @Valid @RequestBody AppointmentRequest request) {
 
         Appointment savedAppointment =
-                appointmentService.createAppointment(appointment);
+                appointmentService.createAppointment(request);
 
         return ResponseEntity.ok(savedAppointment);
     }
-
     @PutMapping("/{id}")
     public ResponseEntity<Appointment> updateAppointment(
             @PathVariable Integer id,
-            @RequestBody Appointment appointment) {
+            @Valid @RequestBody AppointmentRequest request) {
 
         Appointment updatedAppointment =
-                appointmentService.updateAppointment(id, appointment);
+                appointmentService.updateAppointment(id, request);
 
         return ResponseEntity.ok(updatedAppointment);
     }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAppointment(
             @PathVariable Integer id) {

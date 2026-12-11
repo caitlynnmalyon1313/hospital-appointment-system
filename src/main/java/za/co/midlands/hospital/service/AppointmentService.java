@@ -1,11 +1,18 @@
 package za.co.midlands.hospital.service;
 
 import za.co.midlands.hospital.entity.Appointment;
+import za.co.midlands.hospital.exception.ConflictException;
+import za.co.midlands.hospital.exception.ResourceNotFoundException;
 import za.co.midlands.hospital.repository.AppointmentRepository;
-
+import za.co.midlands.hospital.dto.AppointmentRequest;
+import za.co.midlands.hospital.entity.Patient;
+import za.co.midlands.hospital.entity.Doctor;
+import za.co.midlands.hospital.repository.PatientRepository;
+import za.co.midlands.hospital.repository.DoctorRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import za.co.midlands.hospital.exception.ResourceNotFoundException;
+import za.co.midlands.hospital.exception.ConflictException;
 import java.util.List;
 
 @Service
@@ -13,10 +20,19 @@ import java.util.List;
 public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
+    private final PatientRepository patientRepository;
+    private final DoctorRepository doctorRepository;
 
-    public AppointmentService(AppointmentRepository appointmentRepository) {
+    public AppointmentService(
+            AppointmentRepository appointmentRepository,
+            PatientRepository patientRepository,
+            DoctorRepository doctorRepository) {
+
         this.appointmentRepository = appointmentRepository;
+        this.patientRepository = patientRepository;
+        this.doctorRepository = doctorRepository;
     }
+
 
     public List<Appointment> getAllAppointments() {
         return appointmentRepository.findAll();
@@ -24,53 +40,64 @@ public class AppointmentService {
 
     public Appointment getAppointmentById(Integer id) {
         return appointmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
     }
 
-    public Appointment createAppointment(Appointment appointment) {
+    public Appointment createAppointment(AppointmentRequest request) {
 
-        Integer doctorId = appointment.getDoctor().getDoctorId();
+        Patient patient = patientRepository.findById(request.getPatientId())
+                .orElseThrow(() -> new RuntimeException("Patient not found."));
+
+        Doctor doctor = doctorRepository.findById(request.getDoctorId())
+                .orElseThrow(() -> new RuntimeException("Doctor not found."));
 
         boolean conflict = appointmentRepository
                 .existsByDoctorDoctorIdAndAppointmentDateTime(
-                        doctorId,
-                        appointment.getAppointmentDateTime()
+                        doctor.getDoctorId(),
+                        request.getAppointmentDateTime()
                 );
 
         if (conflict) {
-            throw new RuntimeException(
+            throw new ConflictException(
                     "This doctor already has an appointment at this time."
             );
         }
 
+        Appointment appointment = new Appointment();
+        appointment.setPatient(patient);
+        appointment.setDoctor(doctor);
+        appointment.setAppointmentDateTime(request.getAppointmentDateTime());
+        appointment.setStatus(request.getStatus());
+        appointment.setReason(request.getReason());
+
         return appointmentRepository.save(appointment);
     }
-    public Appointment updateAppointment(Integer id, Appointment updatedAppointment) {
+    public Appointment updateAppointment(Integer id, AppointmentRequest request) {
 
         Appointment existingAppointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found."));
 
-        Integer doctorId = updatedAppointment.getDoctor().getDoctorId();
+        Patient patient = patientRepository.findById(request.getPatientId())
+                .orElseThrow(() -> new RuntimeException("Patient not found."));
+
+        Doctor doctor = doctorRepository.findById(request.getDoctorId())
+                .orElseThrow(() -> new RuntimeException("Doctor not found."));
 
         boolean conflict = appointmentRepository
                 .existsByDoctorDoctorIdAndAppointmentDateTimeAndAppointmentIdNot(
-                        doctorId,
-                        updatedAppointment.getAppointmentDateTime(),
+                        doctor.getDoctorId(),
+                        request.getAppointmentDateTime(),
                         id
                 );
 
         if (conflict) {
-            throw new RuntimeException(
+            throw new ConflictException(
                     "This doctor already has an appointment at this time."
             );
         }
 
-        existingAppointment.setPatient(updatedAppointment.getPatient());
-        existingAppointment.setDoctor(updatedAppointment.getDoctor());
-        existingAppointment.setAppointmentDateTime(updatedAppointment.getAppointmentDateTime());
-        existingAppointment.setReason(updatedAppointment.getReason());
         String currentStatus = existingAppointment.getStatus();
-        String newStatus = updatedAppointment.getStatus();
+        String newStatus = request.getStatus();
 
         if (!isValidStatusTransition(currentStatus, newStatus)) {
             throw new RuntimeException(
@@ -79,6 +106,10 @@ public class AppointmentService {
             );
         }
 
+        existingAppointment.setPatient(patient);
+        existingAppointment.setDoctor(doctor);
+        existingAppointment.setAppointmentDateTime(request.getAppointmentDateTime());
+        existingAppointment.setReason(request.getReason());
         existingAppointment.setStatus(newStatus);
 
         return appointmentRepository.save(existingAppointment);

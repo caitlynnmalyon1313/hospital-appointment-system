@@ -2,7 +2,8 @@ package za.co.midlands.hospital.controller;
 
 import za.co.midlands.hospital.entity.Department;
 import za.co.midlands.hospital.service.DepartmentService;
-
+import jakarta.validation.Valid;
+import za.co.midlands.hospital.dto.DepartmentRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,10 +27,14 @@ public class DepartmentController {
 
     @PostMapping
     public ResponseEntity<Department> createDepartment(
-            @RequestBody Department department) {
+            @Valid @RequestBody DepartmentRequest request) {
 
-        Department savedDepartment =
-                departmentService.createDepartment(department);
+        Department department = new Department();
+        department.setDepartmentName(request.getDepartmentName());
+        department.setDescription(request.getDescription());
+        department.setLocation(request.getLocation());
+
+        Department savedDepartment = departmentService.createDepartment(department);
 
         return ResponseEntity.ok(savedDepartment);
     }
@@ -37,7 +42,12 @@ public class DepartmentController {
     @PutMapping("/{id}")
     public ResponseEntity<Department> updateDepartment(
             @PathVariable Integer id,
-            @RequestBody Department department) {
+            @Valid @RequestBody DepartmentRequest request) {
+
+        Department department = new Department();
+        department.setDepartmentName(request.getDepartmentName());
+        department.setDescription(request.getDescription());
+        department.setLocation(request.getLocation());
 
         Department updatedDepartment =
                 departmentService.updateDepartment(id, department);

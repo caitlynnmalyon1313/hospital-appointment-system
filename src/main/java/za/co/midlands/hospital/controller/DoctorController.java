@@ -2,7 +2,8 @@ package za.co.midlands.hospital.controller;
 
 import za.co.midlands.hospital.entity.Doctor;
 import za.co.midlands.hospital.service.DoctorService;
-
+import jakarta.validation.Valid;
+import za.co.midlands.hospital.dto.DoctorRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,17 +26,21 @@ public class DoctorController {
     }
 
     @PostMapping
-    public ResponseEntity<Doctor> createDoctor(@RequestBody Doctor doctor) {
-        Doctor savedDoctor = doctorService.createDoctor(doctor);
+    public ResponseEntity<Doctor> createDoctor(
+            @Valid @RequestBody DoctorRequest request) {
+
+        Doctor savedDoctor = doctorService.createDoctor(request);
+
         return ResponseEntity.ok(savedDoctor);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Doctor> updateDoctor(
             @PathVariable Integer id,
-            @RequestBody Doctor doctor) {
+            @Valid @RequestBody DoctorRequest request) {
 
-        Doctor updatedDoctor = doctorService.updateDoctor(id, doctor);
+        Doctor updatedDoctor = doctorService.updateDoctor(id, request);
+
         return ResponseEntity.ok(updatedDoctor);
     }
 
