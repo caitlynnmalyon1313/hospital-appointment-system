@@ -1,7 +1,7 @@
 package za.co.midlands.hospital.controller;
 
 import za.co.midlands.hospital.entity.Patient;
-import za.co.midlands.hospital.repository.PatientRepository;
+import za.co.midlands.hospital.service.PatientService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,24 +13,36 @@ import java.util.List;
 @CrossOrigin
 public class PatientController {
 
-    private final PatientRepository patientRepository;
+    private final PatientService patientService;
 
-    public PatientController(PatientRepository patientRepository) {
-        this.patientRepository = patientRepository;
+    public PatientController(PatientService patientService) {
+        this.patientService = patientService;
     }
 
     @GetMapping
     public List<Patient> getAllPatients() {
-        return patientRepository.findAll();
+        return patientService.getAllPatients();
     }
 
     @PostMapping
-    public ResponseEntity<Patient> createPatient(
+    public ResponseEntity<Patient> createPatient(@RequestBody Patient patient) {
+        Patient savedPatient = patientService.createPatient(patient);
+        return ResponseEntity.ok(savedPatient);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Patient> updatePatient(
+            @PathVariable Integer id,
             @RequestBody Patient patient) {
 
-        Patient savedPatient = patientRepository.save(patient);
+        Patient updatedPatient = patientService.updatePatient(id, patient);
+        return ResponseEntity.ok(updatedPatient);
+    }
 
-        return ResponseEntity.ok(savedPatient);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePatient(@PathVariable Integer id) {
+        patientService.deletePatient(id);
+        return ResponseEntity.noContent().build();
     }
 }
 

@@ -1,0 +1,57 @@
+package za.co.midlands.hospital.service;
+
+import za.co.midlands.hospital.entity.Department;
+import za.co.midlands.hospital.repository.DepartmentRepository;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional
+public class DepartmentService {
+
+    private final DepartmentRepository departmentRepository;
+
+    public DepartmentService(DepartmentRepository departmentRepository) {
+        this.departmentRepository = departmentRepository;
+    }
+
+    public List<Department> getAllDepartments() {
+        return departmentRepository.findAll();
+    }
+
+    public Department createDepartment(Department department) {
+
+        if (departmentRepository
+                .findByDepartmentName(department.getDepartmentName()).isPresent()) {
+
+            throw new RuntimeException("This department already exists.");
+        }
+
+        return departmentRepository.save(department);
+    }
+
+    public Department updateDepartment(Integer id, Department updatedDepartment) {
+
+        Department existingDepartment = departmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Department not found"));
+
+        departmentRepository.findByDepartmentName(updatedDepartment.getDepartmentName())
+                .filter(existing -> !existing.getDepartmentId().equals(id))
+                .ifPresent(existing -> {
+                    throw new RuntimeException("This department already exists.");
+                });
+
+        existingDepartment.setDepartmentName(updatedDepartment.getDepartmentName());
+        existingDepartment.setDescription(updatedDepartment.getDescription());
+        existingDepartment.setLocation(updatedDepartment.getLocation());
+
+        return departmentRepository.save(existingDepartment);
+    }
+
+    public void deleteDepartment(Integer id) {
+        departmentRepository.deleteById(id);
+    }
+}
