@@ -22,7 +22,10 @@ public class PatientService {
     public List<Patient> getAllPatients() {
         return patientRepository.findAll();
     }
-
+    public Patient getPatientById(Integer id) {
+        return patientRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found"));
+    }
     public Patient createPatient(Patient patient) {
 
         if (patient.getEmail() != null &&

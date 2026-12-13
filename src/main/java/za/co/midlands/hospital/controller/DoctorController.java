@@ -24,7 +24,11 @@ public class DoctorController {
     public List<Doctor> getAllDoctors() {
         return doctorService.getAllDoctors();
     }
-
+    @GetMapping("/{id}")
+    public ResponseEntity<Doctor> getDoctorById(@PathVariable Integer id) {
+        Doctor doctor = doctorService.getDoctorById(id);
+        return ResponseEntity.ok(doctor);
+    }
     @PostMapping
     public ResponseEntity<Doctor> createDoctor(
             @Valid @RequestBody DoctorRequest request) {

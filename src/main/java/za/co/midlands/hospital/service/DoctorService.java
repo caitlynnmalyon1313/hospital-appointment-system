@@ -1,6 +1,7 @@
 package za.co.midlands.hospital.service;
 
 import za.co.midlands.hospital.entity.Doctor;
+import za.co.midlands.hospital.exception.ConflictException;
 import za.co.midlands.hospital.exception.ResourceNotFoundException;
 import za.co.midlands.hospital.repository.DoctorRepository;
 import za.co.midlands.hospital.entity.Department;
@@ -27,11 +28,15 @@ public class DoctorService {
     public List<Doctor> getAllDoctors() {
         return doctorRepository.findAll();
     }
+    public Doctor getDoctorById(Integer id) {
+        return doctorRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found."));
+    }
 
     public Doctor createDoctor(DoctorRequest request) {
 
         if (doctorRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("A doctor with this email already exists.");
+            throw new ConflictException("A doctor with this email already exists.");
         }
 
         Department department = departmentRepository.findById(request.getDepartmentId())
@@ -55,7 +60,7 @@ public class DoctorService {
         doctorRepository.findByEmail(request.getEmail())
                 .filter(existing -> !existing.getDoctorId().equals(id))
                 .ifPresent(existing -> {
-                    throw new RuntimeException("A doctor with this email already exists.");
+                    throw new ConflictException("A doctor with this email already exists.");
                 });
 
         Department department = departmentRepository.findById(request.getDepartmentId())

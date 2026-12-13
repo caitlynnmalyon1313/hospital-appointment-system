@@ -33,6 +33,11 @@ public class DepartmentService {
 
         return departmentRepository.save(department);
     }
+    public Department getDepartmentById(Integer id) {
+        return departmentRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Department not found"));
+    }
 
     public Department updateDepartment(Integer id, Department updatedDepartment) {
 

@@ -24,6 +24,14 @@ public class DepartmentController {
     public List<Department> getAllDepartments() {
         return departmentService.getAllDepartments();
     }
+    @GetMapping("/{id}")
+    public ResponseEntity<Department> getDepartmentById(
+            @PathVariable Integer id) {
+
+        Department department = departmentService.getDepartmentById(id);
+
+        return ResponseEntity.ok(department);
+    }
 
     @PostMapping
     public ResponseEntity<Department> createDepartment(
