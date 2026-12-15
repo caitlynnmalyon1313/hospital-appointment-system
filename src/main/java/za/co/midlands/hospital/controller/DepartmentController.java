@@ -6,7 +6,7 @@ import jakarta.validation.Valid;
 import za.co.midlands.hospital.dto.DepartmentRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
 
 @RestController
@@ -31,6 +31,14 @@ public class DepartmentController {
         Department department = departmentService.getDepartmentById(id);
 
         return ResponseEntity.ok(department);
+    }
+    @GetMapping("/search")
+    public ResponseEntity<List<Department>> searchDepartments(
+            @RequestParam String name) {
+
+        return ResponseEntity.ok(
+                departmentService.searchDepartments(name)
+        );
     }
 
     @PostMapping

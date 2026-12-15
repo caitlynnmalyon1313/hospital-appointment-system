@@ -5,6 +5,7 @@ import za.co.midlands.hospital.exception.ConflictException;
 import za.co.midlands.hospital.repository.PatientRepository;
 import za.co.midlands.hospital.exception.ConflictException;
 import org.springframework.stereotype.Service;
+import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 import za.co.midlands.hospital.exception.ResourceNotFoundException;
 import java.util.List;
@@ -25,6 +26,15 @@ public class PatientService {
     public Patient getPatientById(Integer id) {
         return patientRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Patient not found"));
+    }
+    public List<Patient> searchPatientsByFirstName(String firstName) {
+        return patientRepository
+                .findByFirstNameContainingIgnoreCase(firstName);
+    }
+
+    public List<Patient> searchPatientsByLastName(String lastName) {
+        return patientRepository
+                .findByLastNameContainingIgnoreCase(lastName);
     }
     public Patient createPatient(Patient patient) {
 

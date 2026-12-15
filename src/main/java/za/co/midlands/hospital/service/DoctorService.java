@@ -11,19 +11,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import za.co.midlands.hospital.exception.ResourceNotFoundException;
 import java.util.List;
-
+import za.co.midlands.hospital.entity.Appointment;
+import za.co.midlands.hospital.repository.AppointmentRepository;
 @Service
 @Transactional
 public class DoctorService {
 
     private final DoctorRepository doctorRepository;
     private final DepartmentRepository departmentRepository;
+    private final AppointmentRepository appointmentRepository;
     public DoctorService(
             DoctorRepository doctorRepository,
-            DepartmentRepository departmentRepository) {
+            DepartmentRepository departmentRepository,
+            AppointmentRepository appointmentRepository) {
 
         this.doctorRepository = doctorRepository;
         this.departmentRepository = departmentRepository;
+        this.appointmentRepository = appointmentRepository;
     }
     public List<Doctor> getAllDoctors() {
         return doctorRepository.findAll();
@@ -32,7 +36,15 @@ public class DoctorService {
         return doctorRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor not found."));
     }
+    public List<Doctor> searchDoctorsByFirstName(String firstName) {
+        return doctorRepository
+                .findByFirstNameContainingIgnoreCase(firstName);
+    }
 
+    public List<Doctor> searchDoctorsByLastName(String lastName) {
+        return doctorRepository
+                .findByLastNameContainingIgnoreCase(lastName);
+    }
     public Doctor createDoctor(DoctorRequest request) {
 
         if (doctorRepository.findByEmail(request.getEmail()).isPresent()) {
@@ -76,7 +88,24 @@ public class DoctorService {
         return doctorRepository.save(existingDoctor);
 
     }
+    public List<Appointment> getDoctorAvailability(Integer doctorId) {
 
+        if (!doctorRepository.existsById(doctorId)) {
+            throw new ResourceNotFoundException("Doctor not found.");
+        }
+
+        return appointmentRepository.findByDoctorDoctorId(doctorId);
+    }
+    public long countDoctorsByDepartment(Integer departmentId) {
+
+        if (!departmentRepository.existsById(departmentId)) {
+            throw new ResourceNotFoundException("Department not found.");
+        }
+
+        return doctorRepository
+                .findByDepartmentDepartmentId(departmentId)
+                .size();
+    }
     public void deleteDoctor(Integer id) {
         doctorRepository.deleteById(id);
     }

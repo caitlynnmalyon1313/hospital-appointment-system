@@ -7,7 +7,7 @@ import za.co.midlands.hospital.dto.AppointmentRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
-
+import org.springframework.web.bind.annotation.RequestParam;
 @RestController
 @RequestMapping("/api/appointments")
 @CrossOrigin
@@ -28,6 +28,14 @@ public class AppointmentController {
 
         return ResponseEntity.ok(
                 appointmentService.getAppointmentById(id)
+        );
+    }
+    @GetMapping("/reports/count-by-status")
+    public ResponseEntity<Long> countAppointmentsByStatus(
+            @RequestParam String status) {
+
+        return ResponseEntity.ok(
+                appointmentService.countAppointmentsByStatus(status)
         );
     }
 

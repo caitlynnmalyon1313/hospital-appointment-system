@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import java.util.List;
-
+import org.springframework.web.bind.annotation.RequestParam;
 @RestController
 @RequestMapping("/api/patients")
 @CrossOrigin
@@ -27,6 +27,23 @@ public class PatientController {
     public ResponseEntity<Patient> getPatientById(@PathVariable Integer id) {
         Patient patient = patientService.getPatientById(id);
         return ResponseEntity.ok(patient);
+    }
+    @GetMapping("/search/first-name")
+    public ResponseEntity<List<Patient>> searchPatientsByFirstName(
+            @RequestParam String name) {
+
+        return ResponseEntity.ok(
+                patientService.searchPatientsByFirstName(name)
+        );
+    }
+
+    @GetMapping("/search/last-name")
+    public ResponseEntity<List<Patient>> searchPatientsByLastName(
+            @RequestParam String name) {
+
+        return ResponseEntity.ok(
+                patientService.searchPatientsByLastName(name)
+        );
     }
     @PostMapping
     public ResponseEntity<Patient> createPatient(

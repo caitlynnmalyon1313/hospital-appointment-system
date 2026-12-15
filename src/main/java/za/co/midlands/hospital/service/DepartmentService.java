@@ -22,6 +22,10 @@ public class DepartmentService {
     public List<Department> getAllDepartments() {
         return departmentRepository.findAll();
     }
+    public List<Department> searchDepartments(String name) {
+        return departmentRepository
+                .findByDepartmentNameContainingIgnoreCase(name);
+    }
 
     public Department createDepartment(Department department) {
 
@@ -47,7 +51,7 @@ public class DepartmentService {
         departmentRepository.findByDepartmentName(updatedDepartment.getDepartmentName())
                 .filter(existing -> !existing.getDepartmentId().equals(id))
                 .ifPresent(existing -> {
-                    throw new RuntimeException("This department already exists.");
+                    throw new ConflictException("This department already exists.");
                 });
 
         existingDepartment.setDepartmentName(updatedDepartment.getDepartmentName());

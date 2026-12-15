@@ -16,4 +16,7 @@ public interface DoctorRepository
     List<Doctor> findByDepartmentDepartmentId(Integer departmentId);
 
     List<Doctor> findBySpecialisation(String specialisation);
+    List<Doctor> findByFirstNameContainingIgnoreCase(String firstName);
+
+    List<Doctor> findByLastNameContainingIgnoreCase(String lastName);
 }

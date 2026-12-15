@@ -42,6 +42,9 @@ public class AppointmentService {
         return appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
     }
+    public long countAppointmentsByStatus(String status) {
+        return appointmentRepository.countByStatus(status);
+    }
 
     public Appointment createAppointment(AppointmentRequest request) {
 

@@ -21,4 +21,5 @@ public interface AppointmentRepository
 
     boolean existsByDoctorDoctorIdAndAppointmentDateTimeAndAppointmentIdNot(
             Integer doctorId, LocalDateTime appointmentDateTime, Integer appointmentId);
+    long countByStatus(String status);
 }

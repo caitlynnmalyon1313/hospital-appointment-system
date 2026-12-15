@@ -6,9 +6,9 @@ import jakarta.validation.Valid;
 import za.co.midlands.hospital.dto.DoctorRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
-
+import za.co.midlands.hospital.entity.Appointment;
 @RestController
 @RequestMapping("/api/doctors")
 @CrossOrigin
@@ -28,6 +28,39 @@ public class DoctorController {
     public ResponseEntity<Doctor> getDoctorById(@PathVariable Integer id) {
         Doctor doctor = doctorService.getDoctorById(id);
         return ResponseEntity.ok(doctor);
+    }
+    @GetMapping("/search/first-name")
+    public ResponseEntity<List<Doctor>> searchDoctorsByFirstName(
+            @RequestParam String name) {
+
+        return ResponseEntity.ok(
+                doctorService.searchDoctorsByFirstName(name)
+        );
+    }
+
+    @GetMapping("/search/last-name")
+    public ResponseEntity<List<Doctor>> searchDoctorsByLastName(
+            @RequestParam String name) {
+
+        return ResponseEntity.ok(
+                doctorService.searchDoctorsByLastName(name)
+        );
+    }
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<List<Appointment>> getDoctorAvailability(
+            @PathVariable Integer id) {
+
+        return ResponseEntity.ok(
+                doctorService.getDoctorAvailability(id)
+        );
+    }
+    @GetMapping("/reports/count-by-department/{departmentId}")
+    public ResponseEntity<Long> countDoctorsByDepartment(
+            @PathVariable Integer departmentId) {
+
+        return ResponseEntity.ok(
+                doctorService.countDoctorsByDepartment(departmentId)
+        );
     }
     @PostMapping
     public ResponseEntity<Doctor> createDoctor(
