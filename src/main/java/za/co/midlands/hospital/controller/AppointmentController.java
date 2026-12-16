@@ -30,12 +30,36 @@ public class AppointmentController {
                 appointmentService.getAppointmentById(id)
         );
     }
+    @GetMapping("/patient/{patientId}")
+    public ResponseEntity<List<Appointment>> getAppointmentsByPatient(
+            @PathVariable Integer patientId) {
+
+        return ResponseEntity.ok(
+                appointmentService.getAppointmentsByPatient(patientId)
+        );
+    }
+    @GetMapping("/doctor/{doctorId}")
+    public ResponseEntity<List<Appointment>> getAppointmentsByDoctor(
+            @PathVariable Integer doctorId) {
+
+        return ResponseEntity.ok(
+                appointmentService.getAppointmentsByDoctor(doctorId)
+        );
+    }
     @GetMapping("/reports/count-by-status")
     public ResponseEntity<Long> countAppointmentsByStatus(
             @RequestParam String status) {
 
         return ResponseEntity.ok(
                 appointmentService.countAppointmentsByStatus(status)
+        );
+    }
+    @GetMapping("/status/{status}")
+    public ResponseEntity<List<Appointment>> getAppointmentsByStatus(
+            @PathVariable String status) {
+
+        return ResponseEntity.ok(
+                appointmentService.getAppointmentsByStatus(status)
         );
     }
 

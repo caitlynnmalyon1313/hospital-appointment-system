@@ -42,10 +42,29 @@ public class AppointmentService {
         return appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
     }
+    public List<Appointment> getAppointmentsByPatient(Integer patientId) {
+
+        if (!patientRepository.existsById(patientId)) {
+            throw new ResourceNotFoundException("Patient not found.");
+        }
+
+        return appointmentRepository.findByPatientPatientId(patientId);
+    }
+    public List<Appointment> getAppointmentsByDoctor(Integer doctorId) {
+
+        if (!doctorRepository.existsById(doctorId)) {
+            throw new ResourceNotFoundException("Doctor not found.");
+        }
+
+        return appointmentRepository.findByDoctorDoctorId(doctorId);
+    }
+
     public long countAppointmentsByStatus(String status) {
         return appointmentRepository.countByStatus(status);
     }
-
+    public List<Appointment> getAppointmentsByStatus(String status) {
+        return appointmentRepository.findByStatus(status);
+    }
     public Appointment createAppointment(AppointmentRequest request) {
 
         Patient patient = patientRepository.findById(request.getPatientId())
@@ -75,6 +94,7 @@ public class AppointmentService {
 
         return appointmentRepository.save(appointment);
     }
+
     public Appointment updateAppointment(Integer id, AppointmentRequest request) {
 
         Appointment existingAppointment = appointmentRepository.findById(id)
@@ -117,25 +137,24 @@ public class AppointmentService {
 
         return appointmentRepository.save(existingAppointment);
     }
-        public void deleteAppointment (Integer id){
-            appointmentRepository.deleteById(id);
-        }
-    private boolean isValidStatusTransition(String currentStatus, String newStatus) {
 
+    public void deleteAppointment(Integer id) {
+        appointmentRepository.deleteById(id);
+    }
+
+    private boolean isValidStatusTransition(String currentStatus, String newStatus) {
         if (currentStatus.equals(newStatus)) {
             return true;
         }
 
         return switch (currentStatus) {
-            case "BOOKED" -> newStatus.equals("CONFIRMED") ||
-                    newStatus.equals("CANCELLED");
+            case "SCHEDULED", "BOOKED" -> newStatus.equals("CONFIRMED") || newStatus.equals("CANCELLED");
 
-            case "CONFIRMED" -> newStatus.equals("COMPLETED") ||
-                    newStatus.equals("CANCELLED");
+            case "CONFIRMED" -> newStatus.equals("COMPLETED") || newStatus.equals("CANCELLED");
 
             default -> false;
         };
     }
-    }
+}
 
 
